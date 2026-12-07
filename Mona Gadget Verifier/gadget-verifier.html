@@ -1,0 +1,389 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Gadget Verifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: paste on the left of the fold, three generated outputs below it.
+   Same tokens as badchar-workbench so the collection reads as one set of tools. */
+:root{
+  --bg:#f2f4f5;
+  --surface:#ffffff;
+  --surface-2:#e9edef;
+  --fg:#12181c;
+  --muted:#5b6872;
+  --line:#d4dbdf;
+  --accent:#9a5600;
+  --accent-soft:#f6e6d0;
+  --bad:#a81e13;
+  --bad-soft:#f7dedb;
+  --ok:#0a6a56;
+  --ok-soft:#d7eee7;
+  --font-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1316; --surface:#161d21; --surface-2:#1d262b; --fg:#e2e9ec;
+    --muted:#8a99a3; --line:#2a353b; --accent:#e8a33d; --accent-soft:#3a2a12;
+    --bad:#f08077; --bad-soft:#3d1f1c; --ok:#56c7a8; --ok-soft:#133029;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1316; --surface:#161d21; --surface-2:#1d262b; --fg:#e2e9ec;
+  --muted:#8a99a3; --line:#2a353b; --accent:#e8a33d; --accent-soft:#3a2a12;
+  --bad:#f08077; --bad-soft:#3d1f1c; --ok:#56c7a8; --ok-soft:#133029;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.55;margin:0}
+.wrap{
+  max-width:1040px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 56px;
+}
+header.mast{padding-block:34px 20px;border-bottom:1px solid var(--line)}
+h1{font-family:var(--font-mono);font-weight:700;font-size:clamp(26px,5vw,36px);letter-spacing:-0.02em;margin:0 0 6px;text-wrap:balance}
+.tagline{color:var(--muted);margin:0;max-width:64ch}
+.rules{margin-top:14px;font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding-left:12px}
+.rules strong{color:var(--fg);font-weight:600}
+
+h2{font-family:var(--font-mono);font-size:17px;font-weight:700;margin:26px 0 4px;letter-spacing:-0.01em}
+.lede{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:72ch}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+
+textarea{
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.6;
+  width:100%;min-height:210px;resize:vertical;
+  background:var(--surface);color:var(--fg);
+  border:1px solid var(--line);border-radius:4px;padding:11px 13px;
+}
+input[type=text]{
+  font-family:var(--font-mono);font-size:14px;background:var(--surface);color:var(--fg);
+  border:1px solid var(--line);border-radius:3px;padding:8px 10px;width:100%;
+}
+label.lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.04em;display:block;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:14px 0 4px}
+.opts > div{flex:0 1 230px;min-width:0}
+.check{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);flex:0 0 auto;padding-bottom:8px}
+textarea:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font-family:var(--font-ui);font-size:13px;font-weight:500;background:var(--surface-2);color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.copybtn{font-size:11px;padding:3px 8px}
+
+.result{background:var(--surface);border:1px solid var(--line);border-radius:4px;margin-bottom:14px;overflow:hidden}
+.result-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;padding:9px 13px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.result-title{font-family:var(--font-mono);font-size:13px;font-weight:700}
+.meta{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.tag{font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px;background:var(--ok-soft);color:var(--ok);font-weight:700}
+.tag.warn{background:var(--accent-soft);color:var(--accent)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+
+.scroller{overflow-x:auto}
+table.chain{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12.5px}
+table.chain th{
+  text-align:left;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;padding:7px 11px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.chain td{padding:5px 11px;vertical-align:top;border-top:1px solid var(--line)}
+table.chain tr.section td{background:var(--surface-2);font-weight:700;letter-spacing:0.06em;font-size:11px;text-transform:uppercase;color:var(--muted)}
+table.chain tr.flagged td{background:var(--bad-soft)}
+td.idx,td.off{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.addr{white-space:nowrap;font-weight:500}
+td.addr.hot{color:var(--bad)}
+td.claim{min-width:220px}
+td.kindcol{white-space:nowrap;color:var(--muted);font-size:11px}
+.warnnote{display:block;font-family:var(--font-ui);font-size:12px;color:var(--bad);margin-top:2px}
+
+.pyhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:7px 13px;border-top:1px solid var(--line);background:var(--surface-2)}
+.pyhead span{font-family:var(--font-mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+pre.out{font-family:var(--font-mono);font-size:12px;line-height:1.6;margin:0;padding:11px 13px;overflow-x:auto;background:var(--bg);white-space:pre}
+pre.out .c{color:var(--muted)}
+
+.empty{border:1px dashed var(--line);border-radius:4px;padding:20px;color:var(--muted);font-size:14px}
+.note{border-left:2px solid var(--line);padding-left:12px;color:var(--muted);font-size:13.5px;margin:14px 0 0}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer code,.note code,.lede code{font-family:var(--font-mono);font-size:12.5px}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <h1>Gadget Verifier</h1>
+  <p class="tagline">Mona's gadget comments are a best guess from a pattern search, and they are sometimes wrong. Paste its output here and get a WinDbg script that disassembles every address, so you check the instructions instead of trusting the label.</p>
+  <p class="rules"><strong>Offline and advisory.</strong> It parses text and does arithmetic. It does not disassemble anything itself — that is the whole point, and it is why the output is a script for you to run against the live process.</p>
+</header>
+
+<h2>Paste mona output</h2>
+<p class="lede"><code>rop_chains.txt</code>, or the raw lines from <code>!mona rop</code>, <code>!mona stackpivot</code>, <code>!mona jmp</code> or <code>!mona ropfunc</code>. Info headers, filler dwords and arguments are all recognised and kept in order.</p>
+
+<label class="lbl" for="src">mona output <span style="text-transform:none;letter-spacing:0">— example below, replace with your own</span></label>
+<textarea id="src" spellcheck="false">    #[---INFO:gadgets_to_set_ebp:---]
+      0x12046008,  # POP EBP # RETN [xerces-c_2_6.dll]
+      0x12046008,  # skipped
+    #[---INFO:gadgets_to_set_ebx:---]
+      0x10015f02,  # POP EBX # RETN [libspp.dll]
+      0xffffffff,  # value to negate, target ebx
+      0x1001b9f0,  # INC EBX # RETN 0x0C [libspp.dll]
+    #[---INFO:gadgets_to_set_edx:---]
+      0x10168078,  # ptr to kernel32!heapalloc (0x77b61f00) [libspp.dll]
+      0x41414141,  # filler (compensate)
+      0x1002a1c4,  # XCHG EAX,ESP # RETN [libpal.dll]</textarea>
+
+<div class="opts">
+  <div>
+    <label class="lbl" for="base">module base (optional)</label>
+    <input type="text" id="base" spellcheck="false" placeholder="0x10000000">
+  </div>
+  <div>
+    <label class="lbl" for="badIn">badchars</label>
+    <input type="text" id="badIn" spellcheck="false" value="\x00">
+  </div>
+  <label class="check"><input type="checkbox" id="isRva"> addresses are RVAs</label>
+</div>
+<p class="note">Give a base and tick the box when mona was run with <code>-rva</code>. The table then shows absolute addresses and the Python output builds every entry as <code>base + offset</code>, which survives a reboot.</p>
+
+<h2>Chain layout</h2>
+<p class="lede">Every dword in order, with its offset from the start of the chain. This is the table to compare against <code>dds esp</code> when you are stopped at the first gadget.</p>
+<div id="table"></div>
+
+<h2>WinDbg verification script</h2>
+<p class="lede">Save it and run with <code>$$&gt;&lt;C:\Tools\verify.txt</code>, or paste the lines straight in. Each gadget prints what mona claimed, then disassembles what is actually there.</p>
+<div id="wd"></div>
+
+<h2>Python chain</h2>
+<p class="lede">The same chain as a function, with mona's claim kept as a comment on each line.</p>
+<div id="py"></div>
+
+<footer>
+  <p><strong>What to look for when you run the script.</strong> The disassembly under each <code>.printf</code> should match the claim above it, instruction for instruction, and end at the <code>ret</code>. Two failures are common and neither is visible in mona's output:</p>
+  <p style="margin-top:8px">A gadget that has extra instructions before the <code>ret</code> — mona's search matched the tail and ignored what came first. A <code>pushad # retn</code> that is really <code>pushad ; mov eax,[...] ; pop ebp ; retn 0Ch</code> will corrupt a register you needed and eat three dwords on the way out.</p>
+  <p style="margin-top:8px">An address that is not an instruction boundary at all. Disassembling from the middle of a longer instruction produces something that looks plausible and executes as something else entirely.</p>
+  <p style="margin-top:8px">If the module was rebased since mona ran, every address is wrong and the disassembly will be garbage or unmapped. Check <code>lm m</code> first — the script asks for it at the top.</p>
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const bad = new Set();
+const hx2 = b => b.toString(16).padStart(2,"0");
+const hx8 = v => "0x" + (v>>>0).toString(16).padStart(8,"0");
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function parseBytes(s){
+  const out = [];
+  const re = /(?:0x|\\x)?([0-9a-fA-F]{2})/g;
+  let m;
+  while ((m = re.exec(s)) !== null) out.push(parseInt(m[1],16));
+  return out;
+}
+function addrBytes(v){ v=v>>>0; return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
+
+/* ---------- parsing mona's many output shapes ---------- */
+const CODEISH = /\b(ret|retn|pop|push|pushad|popad|xchg|mov|movs|lea|add|sub|adc|sbb|inc|dec|xor|and|or|neg|not|jmp|call|nop|leave|int3|test|cmp|cdq|shl|shr|rol|ror|stos|lods)\b/i;
+
+function parseMona(text){
+  const rows = [];
+  for (const raw of text.split(/\r?\n/)){
+    const line = raw.replace(/&amp;/g, "&").replace(/\s+$/, "");
+    if (!line.trim()) continue;
+
+    const info = line.match(/#\s*\[-+\s*INFO\s*:\s*([^\]:]+)/i);
+    if (info){ rows.push({kind:"section", text: info[1].replace(/[_:]+/g," ").trim()}); continue; }
+
+    const am = line.match(/0x([0-9a-fA-F]{4,8})/);
+    if (!am) continue;
+    const value = parseInt(am[1], 16) >>> 0;
+
+    let rest = line.slice(am.index + am[0].length)
+                   .replace(/^[\s,:]+/, "")
+                   .replace(/^#+\s*/, "")
+                   .replace(/\*\*/g, "")
+                   .replace(/\s*\|\s*\{[^}]*\}/g, "")
+                   .replace(/\{[^}]*\}/g, "")
+                   .trim();
+
+    let mod = "";
+    const mm = rest.match(/\[([A-Za-z0-9_.\-]+)\]/)
+            || rest.match(/\(([A-Za-z0-9_.\-]+\.(?:dll|exe))\)/i)
+            || rest.match(/\(([A-Za-z][A-Za-z0-9_.\-]{2,23})\)\s*$/);
+    if (mm){ mod = mm[1]; rest = rest.replace(mm[0], "").trim(); }
+    rest = rest.replace(/\s{2,}/g, " ").replace(/[\s,;]+$/, "");
+
+    let kind = "data";
+    if (/ptr\s+to/i.test(rest)) kind = "ptr";
+    else if (CODEISH.test(rest)) kind = "gadget";
+    else if (/filler|compensat|padding|nop/i.test(rest)) kind = "filler";
+
+    rows.push({kind, value, claim: rest, mod});
+  }
+  return rows;
+}
+
+/* ---------- per-entry checks ---------- */
+function checks(row, abs){
+  const out = [];
+  const dirty = addrBytes(abs).filter(b => bad.has(b));
+  if (dirty.length && row.kind !== "data" && row.kind !== "filler")
+    out.push("address contains " + [...new Set(dirty)].map(b => "0x"+hx2(b)).join(", ") + " — unsendable as written");
+
+  const rm = row.claim && row.claim.match(/\bretn?\s+(?:0x)?([0-9a-fA-F]+)\b/i);
+  if (rm){
+    const n = parseInt(rm[1], 16);
+    if (n > 0) out.push(`returns with +${"0x"+n.toString(16)}: the next ${n/4} dword${n/4===1?"":"s"} after this gadget ` +
+                        `${n%4?"(not dword-aligned — check this by hand) ":""}are skipped and must be filler`);
+  }
+  if (row.kind === "gadget" && /\b(call|jmp)\b/i.test(row.claim) && !/ret/i.test(row.claim))
+    out.push("ends in a branch, not a ret — control does not come back to the chain");
+  else if (row.kind === "gadget" && !/\bretn?\b/i.test(row.claim))
+    out.push("no ret in the claim — confirm the chain continues after it");
+  return out;
+}
+
+function uLen(claim){
+  const n = (claim.match(/#/g) || []).length + 1;
+  return Math.min(10, Math.max(4, n + 2));
+}
+
+/* ---------- render ---------- */
+function render(){
+  bad.clear();
+  parseBytes(document.getElementById("badIn").value).forEach(b => bad.add(b));
+
+  const isRva = document.getElementById("isRva").checked;
+  const baseRaw = document.getElementById("base").value.trim();
+  const base = baseRaw ? (parseInt(baseRaw.replace(/^0x/i,""), 16) >>> 0) : 0;
+
+  const rows = parseMona(document.getElementById("src").value);
+  const dwords = rows.filter(r => r.kind !== "section");
+
+  const tableEl = document.getElementById("table");
+  const wdEl    = document.getElementById("wd");
+  const pyEl    = document.getElementById("py");
+
+  if (!dwords.length){
+    const msg = `<div class="empty">Nothing parsed yet. Paste mona output above — any line containing a hex address is picked up.</div>`;
+    tableEl.innerHTML = msg; wdEl.innerHTML = msg; pyEl.innerHTML = msg;
+    return;
+  }
+
+  let idx = 0, flagged = 0;
+  let body = "", wd = "", py = "";
+  const mods = new Set();
+
+  rows.forEach(r => {
+    if (r.kind === "section"){
+      body += `<tr class="section"><td colspan="6">${esc(r.text)}</td></tr>`;
+      wd   += `\n.printf "\\n=== ${r.text} ===\\n"\n`;
+      py   += `\n    # ${r.text}\n`;
+      return;
+    }
+    const abs  = isRva ? ((base + r.value) >>> 0) : r.value;
+    const rva  = (base && !isRva) ? ((r.value - base) >>> 0) : r.value;
+    const off  = idx * 4;
+    const warn = checks(r, abs);
+    if (warn.length) flagged++;
+    if (r.mod) mods.add(r.mod.replace(/\.(dll|exe)$/i, ""));
+
+    const dirtyAddr = addrBytes(abs).some(b => bad.has(b));
+    body += `<tr class="${warn.length ? "flagged" : ""}">` +
+      `<td class="idx">${idx}</td>` +
+      `<td class="off">+0x${off.toString(16).padStart(2,"0")}</td>` +
+      `<td class="addr${dirtyAddr ? " hot" : ""}">${hx8(abs)}</td>` +
+      `<td class="kindcol">${r.kind}</td>` +
+      `<td class="claim">${esc(r.claim || "—")}` +
+        warn.map(w => `<span class="warnnote">${esc(w)}</span>`).join("") + `</td>` +
+      `<td class="kindcol">${esc(r.mod || "")}</td></tr>`;
+
+    const label = (r.claim || "(no comment)").replace(/"/g, "'");
+    if (r.kind === "gadget"){
+      wd += `.printf "\\n--- [${idx}] +0x${off.toString(16)}  claim: ${label}\\n"\n` +
+            `u ${hx8(abs)} L${uLen(r.claim)}\n`;
+    } else if (r.kind === "ptr"){
+      wd += `.printf "\\n--- [${idx}] +0x${off.toString(16)}  claim: ${label}\\n"\n` +
+            `dd ${hx8(abs)} L1\n` +
+            `ln poi(${hx8(abs)})\n`;
+    } else {
+      wd += `.printf "\\n--- [${idx}] +0x${off.toString(16)}  data: ${hx8(abs)}  ${label}\\n"\n`;
+    }
+
+    const comment = (r.claim ? "  # " + r.claim : "") + (r.mod ? "   [" + r.mod + "]" : "");
+    py += (base && (isRva || r.kind !== "data"))
+      ? `    chain += pack("<L", base + ${"0x" + rva.toString(16)})${comment}\n`
+      : `    chain += pack("<L", ${hx8(abs)})${comment}\n`;
+    idx++;
+  });
+
+  tableEl.innerHTML = `<div class="result">
+    <div class="result-head">
+      <span class="result-title">${idx} dwords · ${idx*4} bytes</span>
+      <span class="meta"><span class="tag${flagged ? " warn" : ""}">${flagged ? flagged + " flagged" : "nothing flagged"}</span></span>
+    </div>
+    <div class="scroller"><table class="chain">
+      <tr><th>#</th><th>offset</th><th>address</th><th>kind</th><th>mona's claim</th><th>module</th></tr>
+      ${body}
+    </table></div></div>`;
+
+  const header =
+`$$ gadget verification — check every claim against the live process
+$$ run with:  $$><C:\\Tools\\verify.txt
+.printf "\\n===== module bases =====\\n"
+${[...mods].map(m => "lm m " + m).join("\n") || "lm"}
+`;
+  const footer =
+`\n.printf "\\n===== compare against the live chain =====\\n"
+$$ stop at the first gadget, then:
+$$   dds esp L${idx}
+`;
+  wdEl.innerHTML = outBlock("verify.txt", header + wd + footer);
+
+  const pyHead = base
+? `from struct import pack
+
+def rop_chain(base):
+    """${idx} dwords, ${idx*4} bytes. Offsets are from the module base, so this
+    survives a reboot — read the base from your leak and pass it in."""
+    chain = b""
+`
+: `from struct import pack
+
+def rop_chain():
+    """${idx} dwords, ${idx*4} bytes.
+    Absolute addresses: valid only while the module stays where it was."""
+    chain = b""
+`;
+  pyEl.innerHTML = outBlock("rop_chain.py", pyHead + py + "\n    return chain\n");
+}
+
+function outBlock(name, text){
+  return `<div class="result">
+    <div class="pyhead"><span>${esc(name)}</span><button class="copybtn">Copy</button></div>
+    <pre class="out">${esc(text)}</pre>
+  </div>`;
+}
+
+/* ---------- copy ---------- */
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".copybtn");
+  if (!btn) return;
+  const pre = btn.closest(".result").querySelector("pre.out");
+  const flash = m => { btn.textContent = m; setTimeout(() => btn.textContent = "Copy", 1600); };
+  const select = () => {
+    const r = document.createRange();
+    r.selectNodeContents(pre);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    flash("Selected — Ctrl+C");
+  };
+  try { navigator.clipboard.writeText(pre.textContent).then(() => flash("Copied"), select); }
+  catch (_) { select(); }
+});
+
+["src","base","badIn"].forEach(id => document.getElementById(id).addEventListener("input", render));
+document.getElementById("isRva").addEventListener("change", render);
+render();
+</script>
