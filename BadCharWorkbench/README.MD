@@ -10,7 +10,8 @@ click bytes in the 16×16 grid. Everything below re-evaluates against that set.
 
 <img width="1310" height="1001" alt="bcwb1" src="https://github.com/user-attachments/assets/187f31f2-9377-4a1e-87ff-f82f7e3b4b8c" />
 
-## **Immediate** — enter a value and a register. Shows what you wrote, names the
+## **Immediate** 
+Enter a value and a register. Shows what you wrote, names the
 blocking bytes, and lists rewrites shortest-first: negate, complement, per-byte xor
 mask, additive delta, low-byte-only patch, inc/dec runs, and the scratch-register
 pattern. Example: with `\x00\x09\x0a\x0b\x0c\x0d\x20`, the WSASocketA hash
@@ -24,32 +25,37 @@ xor eax, 0x01010101      ; 35 01 01 01 01
 <img width="1277" height="1118" alt="image" src="https://github.com/user-attachments/assets/d06fe1bc-f1e7-4df0-84fe-39b674a4c7ba" />
 
 
-## **Displacement** — `mov edi, [esi+0x0c]` and the rest of the PEB walk, rewritten as
-push/pop plus clean arithmetic.
+## **Displacement**
+`mov edi, [esi+0x0c]` and the rest of the PEB walk, rewritten as push/pop plus clean arithmetic.
 
 ![image](images/displacement.png)
 
-## **Shift / rotate** — splits a blocked count, either into two operations that sum or
+## **Shift / rotate** 
+Shift / rotate splits a blocked count, either into two operations that sum or
 by overshooting and coming back. Flags when the single-bit `D1` form applies, since
 that carries no immediate byte at all.
 
 ![image](images/shift.png)
 
-## **Short jump** — padding amounts that produce a clean displacement, with a reminder
+## **Short jump**
+Short jump padding amounts that produce a clean displacement, with a reminder
 that the padding goes inside the block the jump skips.
 
 ![image](images/pad.png)
 
-## **Scan bytes** — paste assembled output, get offsets and a marked hexdump.
+## **Scan bytes** 
+Paste assembled output, get offsets and a marked hexdump.
 
 ![image](images/scan.png)
 
-## **Skeleton** — the find_kernel32 / find_function / resolve-symbols scaffold as a
+## **Skeleton** 
+The find_kernel32 / find_function / resolve-symbols scaffold as a
 complete keystone script, with every line pre-assembled. Lines that will produce a
 blocked byte under the current set are marked in place and listed with the tab that
 fixes them.
 
-## **Cookbook** — the recurring rewrites, with the broken version shown alongside.
+## **Cookbook**
+Cookbook, the recurring rewrites, with the broken version shown alongside.
 
 Every suggestion is displayed with the exact bytes it assembles to, and nothing is
 offered unless all of its bytes pass the set. Each result also prints as a block you
