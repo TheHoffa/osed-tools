@@ -87,7 +87,3 @@ Short jump tab.
 
 These are reference tools, not exploit generators. Before taking anything in here
 into an exam, read the current OffSec exam rules yourself and decide what fits.
-
-## License
-
-MIT. Add a `LICENSE` file if you want it to be unambiguous.
