@@ -15,10 +15,14 @@ you still write and test the exploit.
 
 ## badchar-workbench.html
 
+<img width="1310" height="1001" alt="bcwb1" src="https://github.com/user-attachments/assets/187f31f2-9377-4a1e-87ff-f82f7e3b4b8c" />
+
 Open the file in any browser. No server, no network, no install.
 
 Set your badchars at the top — type them as `\x00\x0a`, `00 0a` or `0x00,0x0a`, or
 click bytes in the 16×16 grid. Everything below re-evaluates against that set.
+
+
 
 **Immediate** — enter a value and a register. Shows what you wrote, names the
 blocking bytes, and lists rewrites shortest-first: negate, complement, per-byte xor
@@ -30,6 +34,9 @@ pattern. Example: with `\x00\x09\x0a\x0b\x0c\x0d\x20`, the WSASocketA hash
 mov eax, 0xacf408d8      ; b8 d8 08 f4 ac
 xor eax, 0x01010101      ; 35 01 01 01 01
 ```
+
+<img width="1277" height="1118" alt="image" src="https://github.com/user-attachments/assets/d06fe1bc-f1e7-4df0-84fe-39b674a4c7ba" />
+
 
 **Displacement** — `mov edi, [esi+0x0c]` and the rest of the PEB walk, rewritten as
 push/pop plus clean arithmetic.
