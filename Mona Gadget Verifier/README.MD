@@ -1,3 +1,7 @@
+#Gadget verifier
+
+![image](images/gadgetverifier.png)
+
 Mona's gadget comments come from a pattern search and are sometimes wrong. A pushad # retn can turn out to be pushad ; mov eax,[...] ; pop ebp ; retn 0Ch, which corrupts a register and eats three dwords on the way out. Chains built on a comment like that fail intermittently and the cause is invisible in mona's output.
 
 Paste rop_chains.txt, or raw lines from !mona rop, !mona stackpivot, !mona jmp or !mona ropfunc. You get three things:
