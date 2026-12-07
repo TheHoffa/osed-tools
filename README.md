@@ -12,3 +12,4 @@ you still write and test the exploit.
 | Tool | What it does |
 | --- | --- |
 | `badchar-workbench.html` | Rewrites for x86 instructions whose encoding contains a byte you can't send. |
+| `gadget-verifier.html` | Turns mona gadget output into a WinDbg script that disassembles every address. |
