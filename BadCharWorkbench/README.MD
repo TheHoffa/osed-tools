@@ -27,23 +27,29 @@ xor eax, 0x01010101      ; 35 01 01 01 01
 ## **Displacement** — `mov edi, [esi+0x0c]` and the rest of the PEB walk, rewritten as
 push/pop plus clean arithmetic.
 
+![image](images/displacement.png)
 
-
-**Shift / rotate** — splits a blocked count, either into two operations that sum or
+## **Shift / rotate** — splits a blocked count, either into two operations that sum or
 by overshooting and coming back. Flags when the single-bit `D1` form applies, since
 that carries no immediate byte at all.
 
-**Short jump** — padding amounts that produce a clean displacement, with a reminder
+![image](images/shift.png)
+
+## **Short jump** — padding amounts that produce a clean displacement, with a reminder
 that the padding goes inside the block the jump skips.
 
-**Scan bytes** — paste assembled output, get offsets and a marked hexdump.
+![image](images/pad.png)
 
-**Skeleton** — the find_kernel32 / find_function / resolve-symbols scaffold as a
+## **Scan bytes** — paste assembled output, get offsets and a marked hexdump.
+
+![image](images/scan.png)
+
+## **Skeleton** — the find_kernel32 / find_function / resolve-symbols scaffold as a
 complete keystone script, with every line pre-assembled. Lines that will produce a
 blocked byte under the current set are marked in place and listed with the tab that
 fixes them.
 
-**Cookbook** — the recurring rewrites, with the broken version shown alongside.
+## **Cookbook** — the recurring rewrites, with the broken version shown alongside.
 
 Every suggestion is displayed with the exact bytes it assembles to, and nothing is
 offered unless all of its bytes pass the set. Each result also prints as a block you
