@@ -13,3 +13,4 @@ you still write and test the exploit.
 | --- | --- |
 | `badchar-workbench.html` | Rewrites for x86 instructions whose encoding contains a byte you can't send. |
 | `gadget-verifier.html` | Turns mona gadget output into a WinDbg script that disassembles every address. |
+| `rp-parser/rp_parse.py` | Buckets rp++ gadget output by function and drafts VirtualAlloc / VirtualProtect / WriteProcessMemory ROP skeletons. |
